@@ -7,7 +7,7 @@
       "chipFamily": "ESP32-S3",
       "parts": [
         {
-          "path": "EmulsionDeck_V5.3_NoSD.bin",
+          "path": "EmulsionDeck_V5.3.bin",
           "offset": 65536
         }
       ]
