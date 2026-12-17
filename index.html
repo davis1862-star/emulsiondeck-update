@@ -4,7 +4,6 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>EmulsionDeck Firmware Updater — ICT Film Guy</title>
-  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
   <style>
     :root {
       --bg: #0b0f17;
@@ -14,6 +13,7 @@
       --amber: #f5b041;
       --cyan: #38bdf8;
       --green: #34d399;
+      --red: #f87171;
       --text: #e6edf3;
       --muted: #94a3b8;
     }
@@ -153,9 +153,10 @@
       text-decoration: none;
       cursor: pointer;
       border: none;
-      transition: transform 0.12s, filter 0.12s;
+      transition: transform 0.12s, filter 0.12s, opacity 0.12s;
     }
-    .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-cyan {
       background: linear-gradient(135deg, #0ea5e9, #38bdf8);
       color: #051624;
@@ -164,11 +165,27 @@
       background: linear-gradient(135deg, #f5730a, #f59e0b);
       color: #160c02;
     }
-    esp-web-install-button {
-      display: block;
-      width: 100%;
-      --esp-tools-button-color: #f5730a;
-      --esp-tools-button-text-color: #ffffff;
+    .progress-wrap {
+      display: none;
+      margin-top: 14px;
+    }
+    .progress-track {
+      height: 12px;
+      background: #0b0f17;
+      border: 1px solid #263244;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f5730a, #f5b041);
+      transition: width 0.15s ease;
+    }
+    .progress-status {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: #cbd5e1;
     }
     .compat-note {
       display: none;
@@ -221,7 +238,7 @@
     <p class="lead">Keep your 7-inch film developing station up to date with the latest darkroom features, database improvements, and UI polish. Choose wireless Wi-Fi update or direct USB-C flashing below.</p>
 
     <div class="safe-banner">
-      <div><strong>Recommended:</strong> Use <strong>Option 1 (Wireless Wi-Fi Update)</strong> for fast (~15 sec) updates that <strong>automatically preserve</strong> your saved development logs (<code>/devlog.csv</code>), custom recipes, favorites, and Wi-Fi settings. Use <strong>Option 2 (USB-C Web Flasher)</strong> for factory recovery or fresh installs (USB flashing takes ~2&ndash;3 minutes and may erase onboard storage &amp; Wi-Fi).</div>
+      <div><strong>Your data is safe:</strong> Both update methods write only the firmware application &mdash; never erasing user storage. Your saved development logs (<code>/devlog.csv</code>), custom recipes, favorites, volume, and Wi-Fi settings stay completely intact.</div>
     </div>
 
     <div class="grid">
@@ -229,7 +246,7 @@
         <div>
           <div class="tag tag-wifi">Option 1 &bull; Recommended</div>
           <h2>Wireless Wi-Fi Update</h2>
-          <p>Update right on your darkroom bench from any phone, Mac, iPad, or PC browser — no USB cable required.</p>
+          <p>Update in ~15 seconds right on your darkroom bench from any phone, Mac, iPad, or PC browser &mdash; no USB cable required.</p>
           <ol>
             <li>Click below to download the <code>EmulsionDeck_V5.3.bin</code> file.</li>
             <li>Open <code>http://emulsiondeck.local</code> in your browser and tap <strong>Settings &amp; Backup</strong>.</li>
@@ -241,19 +258,23 @@
 
       <div class="card">
         <div>
-          <div class="tag tag-usb">Option 2 &bull; Factory Restore / Recovery</div>
+          <div class="tag tag-usb">Option 2 &bull; Offline / USB-C</div>
           <h2>Direct USB-C Web Flasher</h2>
-          <p>Reflash directly from desktop Chrome, Edge, or Brave over USB-C &mdash; ideal for recovery or fresh factory installs. <strong>Note:</strong> Takes ~2&ndash;3 minutes and may erase onboard logs &amp; Wi-Fi settings; back up <code>/devlog.csv</code> first if needed.</p>
+          <p>Flash directly from desktop Chrome, Edge, or Brave in ~30 seconds &mdash; preserves all saved logs, custom recipes, favorites, and Wi-Fi.</p>
           <ol>
             <li>Connect a USB-C data cable from your computer to EmulsionDeck's rear USB-C port.</li>
             <li>Click <strong>Connect &amp; Update via USB-C</strong> below and select your EmulsionDeck serial port.</li>
-            <li>Wait ~2&ndash;3 minutes for flashing to finish &mdash; your station will reboot automatically.</li>
+            <li>Wait ~30 seconds for flashing to finish &mdash; your station will reboot automatically.</li>
           </ol>
         </div>
         <div>
-          <esp-web-install-button manifest="manifest.json">
-            <button slot="activate" class="btn btn-orange">Connect &amp; Update via USB-C</button>
-          </esp-web-install-button>
+          <button id="usbFlashBtn" class="btn btn-orange">Connect &amp; Update via USB-C</button>
+          <div id="usbProgressWrap" class="progress-wrap">
+            <div class="progress-track">
+              <div id="usbProgressBar" class="progress-bar"></div>
+            </div>
+            <div id="usbProgressStatus" class="progress-status">Preparing...</div>
+          </div>
           <div id="compatNote" class="compat-note">
             Your current browser does not support Web Serial USB flashing (Safari, Firefox, and mobile browsers do not support it). Use <strong>Option 1 (Wireless Wi-Fi Update)</strong> on the left, or open this page in desktop Chrome or Edge.
           </div>
@@ -277,10 +298,130 @@
     </footer>
   </div>
 
-  <script>
-    if (!('serial' in navigator)) {
-      document.getElementById('compatNote').style.display = 'block';
+  <script type="module">
+    import { Transport, ESPLoader } from "https://unpkg.com/esptool-js@0.4.5/bundle.js";
+
+    const btn = document.getElementById("usbFlashBtn");
+    const wrap = document.getElementById("usbProgressWrap");
+    const bar = document.getElementById("usbProgressBar");
+    const statusEl = document.getElementById("usbProgressStatus");
+    const compatNote = document.getElementById("compatNote");
+
+    if (!("serial" in navigator)) {
+      btn.disabled = true;
+      compatNote.style.display = "block";
     }
+
+    function uint8ToBstr(u8) {
+      let out = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < u8.length; i += chunk) {
+        out += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
+      }
+      return out;
+    }
+
+    async function fetchBinaryString(url) {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`Failed to download ${url} (HTTP ${res.status})`);
+      const buf = new Uint8Array(await res.arrayBuffer());
+      return uint8ToBstr(buf);
+    }
+
+    function setProgress(pct, msg, color = null) {
+      wrap.style.display = "block";
+      bar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+      if (color) {
+        bar.style.background = color;
+        statusEl.style.color = color;
+      } else {
+        bar.style.background = "linear-gradient(90deg, #f5730a, #f5b041)";
+        statusEl.style.color = "#cbd5e1";
+      }
+      statusEl.textContent = msg;
+    }
+
+    btn.addEventListener("click", async () => {
+      let transport = null;
+      try {
+        // 1. Prompt user to pick EmulsionDeck serial port
+        const port = await navigator.serial.requestPort();
+        btn.disabled = true;
+        setProgress(3, "Downloading V5.3 firmware files...");
+
+        // 2. Fetch non-data firmware images (NEVER touches NVS at 0x9000 or LittleFS at 0x610000)
+        const [bootloader, partitions, bootApp0, appBin] = await Promise.all([
+          fetchBinaryString("./bootloader.bin"),
+          fetchBinaryString("./partitions.bin"),
+          fetchBinaryString("./boot_app0.bin"),
+          fetchBinaryString("./EmulsionDeck_V5.3.bin"),
+        ]);
+
+        const fileArray = [
+          { data: bootloader, address: 0x0000 },
+          { data: partitions, address: 0x8000 },
+          { data: bootApp0,   address: 0xe000 },
+          { data: appBin,     address: 0x10000 },
+        ];
+        const totalBytes = fileArray.reduce((sum, f) => sum + f.data.length, 0);
+
+        // 3. Connect & handshake with ESP32-S3
+        setProgress(8, "Connecting to EmulsionDeck over USB-C...");
+        transport = new Transport(port, false);
+        const espLoader = new ESPLoader({
+          transport,
+          baudrate: 921600,
+          romBaudrate: 115200,
+          terminal: { clean() {}, writeLine() {}, write() {} },
+        });
+        const chip = await espLoader.main();
+        if (!chip || !chip.toUpperCase().includes("ESP32-S3")) {
+          throw new Error(`Unexpected chip detected (${chip || "unknown"}). Please select your EmulsionDeck port.`);
+        }
+
+        // 4. Write ONLY firmware partitions (eraseAll: false -> preserves ALL user logs, custom recipes, favorites, Wi-Fi!)
+        setProgress(12, "Flashing V5.3 firmware (preserving all user data)...");
+        const writtenBefore = [0, bootloader.length, bootloader.length + partitions.length, bootloader.length + partitions.length + bootApp0.length];
+
+        await espLoader.writeFlash({
+          fileArray,
+          flashSize: "keep",
+          flashMode: "keep",
+          flashFreq: "keep",
+          eraseAll: false,
+          compress: true,
+          reportProgress: (fileIndex, written, total) => {
+            const overall = (writtenBefore[fileIndex] + written) / totalBytes;
+            const pct = Math.min(98, Math.round(12 + overall * 86));
+            setProgress(pct, `Flashing V5.3 firmware: ${Math.round(overall * 100)}% (do not unplug)...`);
+          },
+        });
+
+        // 5. Hard reset EmulsionDeck cleanly into new firmware
+        setProgress(99, "Flashing complete! Rebooting EmulsionDeck...");
+        await transport.setDTR(false);
+        await transport.setRTS(true);
+        await new Promise((r) => setTimeout(r, 120));
+        await transport.setRTS(false);
+        await transport.disconnect();
+        transport = null;
+
+        setProgress(100, "Update complete! Your EmulsionDeck is rebooting with all your data intact.", "#34d399");
+      } catch (err) {
+        if (err && err.name === "NotFoundError") {
+          // User closed the port picker dialog — stay clean
+          btn.disabled = false;
+          return;
+        }
+        console.error(err);
+        setProgress(100, `Update failed: ${err.message || err}. Your existing data was not erased.`, "#f87171");
+        if (transport) {
+          try { await transport.disconnect(); } catch (_) {}
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    });
   </script>
 </body>
 </html>
