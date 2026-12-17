@@ -1,7 +1,7 @@
 {
   "name": "EmulsionDeck Firmware",
   "version": "5.3",
-  "new_install_prompt_erase": false,
+  "new_install_prompt_erase": true,
   "builds": [
     {
       "chipFamily": "ESP32-S3",
