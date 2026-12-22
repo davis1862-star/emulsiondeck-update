@@ -247,20 +247,41 @@
       background: rgba(245, 176, 65, 0.08);
     }
     footer a { color: var(--cyan); text-decoration: none; }
+    .ed-nav-wrap { max-width: 1120px; margin: 0 auto 28px; }
+    .ed-nav { display: flex; justify-content: space-between; align-items: center; padding: 14px 0 20px; border-bottom: 1px solid rgba(36,48,68,0.75); flex-wrap: wrap; gap: 14px; }
+    .ed-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #F8FAFC; }
+    .ed-brand img { width: 42px; height: 42px; border-radius: 50%; border: 2px solid #E6A028; display: block; }
+    .ed-brand-name { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; color: #FFFFFF; }
+    .ed-brand-name span { color: #F5B041; }
+    .ed-brand-by { font-size: 11px; color: #94A3B8; letter-spacing: 0.8px; text-transform: uppercase; }
+    .ed-nav-links { display: flex; align-items: center; gap: 22px; font-size: 14px; flex-wrap: wrap; }
+    .ed-nav-links a { color: #94A3B8; text-decoration: none; font-weight: 600; }
+    .ed-nav-links a:hover, .ed-nav-links a.ed-nav-active { color: #F5B041; }
+    .ed-nav-links a.ed-nav-cta { background: #E6A028; color: #0A0E14 !important; font-weight: 800; padding: 9px 18px; border-radius: 8px; }
   </style>
 </head>
 <body>
+  <div class="ed-nav-wrap">
+    <div class="ed-nav">
+      <a class="ed-brand" href="https://ictfilmguy.com/emulsiondeck/">
+        <img src="https://i0.wp.com/ictfilmguy.com/wp-content/uploads/2026/11/ict_film_guy_logo.png?ssl=1" alt="ICT Film Guy">
+        <div>
+          <div class="ed-brand-name">Emulsion<span>Deck</span></div>
+          <div class="ed-brand-by">by ICT Film Guy</div>
+        </div>
+      </a>
+      <div class="ed-nav-links">
+        <a href="https://ictfilmguy.com/emulsiondeck/#ed-features">Features</a>
+        <a href="https://ictfilmguy.com/emulsiondeck-demo/">Demos &amp; Gallery</a>
+        <a href="https://ictfilmguy.com/emulsiondeck/#ed-faq">FAQ</a>
+        <a href="https://update.emulsiondeck.com/" class="ed-nav-active">Firmware Updates</a>
+        <a href="https://ictfilmguy.com/emulsiondeck-register/">Register</a>
+        <a href="https://ictfilmguy.com/emulsiondeck/#ed-waitlist" class="ed-nav-cta">Join Batch 1 Waitlist</a>
+      </div>
+    </div>
+  </div>
   <div class="wrap">
-    <header>
-      <div>
-        <a href="https://emulsiondeck.com" style="text-decoration:none;color:inherit;" title="Back to EmulsionDeck.com"><div class="brand">Emulsion<span>Deck</span></div></a>
-        <div class="sub">Official Firmware Updater &bull; ICT Film Guy</div>
-      </div>
-      <div class="head-right">
-        <a href="https://emulsiondeck.com" class="back-pill">&larr; Back to emulsiondeck.com</a>
-        <div class="pill">Latest Release: V5.3</div>
-      </div>
-    </header>
+    <div style="margin-bottom: 12px;"><div class="pill">Latest Release: V5.3</div></div>
 
     <h1>Update Your EmulsionDeck</h1>
     <p class="lead">Keep your 7-inch film developing station up to date with the latest darkroom features, database improvements, and UI polish. Choose wireless Wi-Fi update or direct USB-C flashing below.</p>
