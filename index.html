@@ -289,7 +289,7 @@
     </div>
   </div>
   <div class="wrap">
-    <div style="margin-bottom: 12px;"><div class="pill">Latest Release: V5.3</div></div>
+    <div style="margin-bottom: 12px;"><div class="pill">Latest Release: V5.3.2 &bull; Dec 31, 2026</div></div>
 
     <h1>Update Your EmulsionDeck</h1>
     <p class="lead">Keep your 7-inch film development system up to date with the latest darkroom features, database improvements, and UI polish. Choose wireless Wi-Fi update or direct USB-C flashing below.</p>
@@ -331,17 +331,17 @@
           <h2>Wireless Wi-Fi Update</h2>
           <p>Update in ~15 seconds right on your darkroom bench from any phone, Mac, iPad, or PC browser &mdash; no USB cable required.</p>
           <ol>
-            <li>Click below to download the <code>EmulsionDeck_V5.3.bin</code> file.</li>
+            <li>Click below to download the <code>EmulsionDeck_V5.3.2.bin</code> file.</li>
             <li>Open <code>http://emulsiondeck.local</code> in your browser and tap <strong>Settings &amp; Backup</strong>.</li>
             <li>Under <strong>Firmware Update (Wi-Fi OTA)</strong>, choose the <code>.bin</code> file and click <strong>Upload &amp; Install</strong>.</li>
           </ol>
         </div>
-        <a class="btn btn-cyan" href="EmulsionDeck_V5.3.bin" download="EmulsionDeck_V5.3.bin">Download V5.3 Firmware (.bin)</a>
+        <a class="btn btn-cyan" href="EmulsionDeck_V5.3.bin" download="EmulsionDeck_V5.3.2.bin">Download V5.3.2 Firmware (.bin)</a>
       </div>
     </div>
 
     <div class="notes">
-      <h3>What's New in EmulsionDeck V5.3</h3>
+      <h3>What's New in EmulsionDeck V5.3.2</h3>
       <ul>
         <li><strong>11,167 Verified Onboard B&amp;W Recipes:</strong> Expanded official manufacturer &amp; formulator library covering 246 B&amp;W films and 178 developers (with safe factory-DB auto-upgrade and a 1-click <em>Restore Factory DB</em> button in the Web Portal).</li>
         <li><strong>Built-In Wi-Fi Firmware Updates (OTA):</strong> Dual-slot failsafe wireless updates right inside <code>http://emulsiondeck.local</code>.</li>
@@ -409,7 +409,7 @@
         // 1. Prompt user to pick EmulsionDeck serial port
         const port = await navigator.serial.requestPort();
         btn.disabled = true;
-        setProgress(3, "Downloading V5.3 firmware files...");
+        setProgress(3, "Downloading V5.3.2 firmware files...");
 
         // 2. Fetch non-data firmware images (NEVER touches NVS at 0x9000 or LittleFS at 0x610000)
         const [bootloader, partitions, bootApp0, appBin] = await Promise.all([
