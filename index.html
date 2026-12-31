@@ -364,10 +364,11 @@
   </div>
   <div class="ed-footer-wrap">
     <div class="ed-footer">
-      <div>EmulsionDeck&trade; &copy; 2026 ICT Film Guy. All rights reserved.</div>
+      <div>EmulsionDeck&trade; &copy; <span id="ed-copy-year">2026</span> ICT Film Guy. All rights reserved.</div>
       <div><a href="https://ictfilmguy.com">ictfilmguy.com</a> &bull; <a href="https://emulsiondeck.com">emulsiondeck.com</a> &bull; <a href="mailto:support@emulsiondeck.com">support@emulsiondeck.com</a></div>
     </div>
   </div>
+  <script>(function(){var y=new Date().getFullYear(),el=document.getElementById("ed-copy-year");if(el&&y>2026)el.textContent="2026\u2013"+y;})();</script>
 
   <script type="module">
     import { Transport, ESPLoader } from "https://unpkg.com/esptool-js@0.4.5/bundle.js";
